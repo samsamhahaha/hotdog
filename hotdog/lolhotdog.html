@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HOTHUB</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="top-nav">
+  <div class="nav-inner">
+    <nav class="nav-links" aria-label="Primary">
+      <button class="nav-link active" data-page="0" onclick="goTo(0)">Home</button>
+      <button class="nav-link" data-page="1" onclick="goTo(1)">Menu</button>
+      <button class="nav-link" data-page="2" onclick="goTo(2)">About</button>
+      <span id="navIndicator" aria-hidden="true">🌭</span>
+    </nav>
+  </div>
+</header>
+
+<div class="wrapper">
+  <section class="page hero active">
+    <div class="container">
+      <img src="images/hothub.png" alt="HOTHUB logo" class="hero-logo">
+      <p>Bold flavors. Juicy bites. Hotdogs made to crave.</p>
+    </div>
+  </section>
+
+  <section class="page menu">
+    <div class="container">
+      <h2>Our Menu</h2>
+      <div class="menu-grid">
+        <div class="menu-card" onclick="openOrder('Classic Dog',89)">
+          <img src="images/classic1.png" alt="Classic Dog">
+          <div class="info">Classic Dog<br><span class="price">PHP 89</span></div>
+        </div>
+        <div class="menu-card" onclick="openOrder('Cheese Dog',99)">
+          <img src="images/cheesy1.png" alt="Cheese Dog">
+          <div class="info">Cheese Dog<br><span class="price">PHP 99</span></div>
+        </div>
+        <div class="menu-card" onclick="openOrder('Bacon Dog',109)">
+          <img src="images/bacon1.png" alt="Bacon Dog">
+          <div class="info">Bacon Dog<br><span class="price">PHP 109</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="page about">
+    <div class="container">
+      <h2>About HOTHUB</h2>
+      <p>Bold, crave-worthy hotdogs for real comfort food lovers.</p>
+      <div class="footer">&copy; 2026 HOTHUB | JUICY | BOLD | IRRESISTIBLE</div>
+    </div>
+  </section>
+</div>
+
+<div class="order-popup" id="orderPopup">
+  <div class="order-box">
+    <h3 id="orderTitle" class="order-title">Customize Your Order</h3>
+    <p class="order-subtitle">Build your perfect hotdog below.</p>
+    <div class="order-field">
+      <label for="qty">Quantity</label>
+      <input type="number" id="qty" value="1" min="1">
+    </div>
+    <div class="order-field">
+      <label>Add-ons</label>
+      <div class="addons">
+        <div class="addon" data-price="20">Extra Cheese (+PHP 20)</div>
+        <div class="addon" data-price="30">Bacon (+PHP 30)</div>
+        <div class="addon" data-price="10">Onions (+PHP 10)</div>
+      </div>
+    </div>
+    <div class="order-field">
+      <label for="instructions">Special Instructions</label>
+      <textarea id="instructions" rows="3" placeholder="No onions, extra toasted bun, cut in half, etc."></textarea>
+    </div>
+    <div class="order-actions">
+      <button class="confirm-order" onclick="confirmOrder()">Confirm Order</button>
+      <button class="cancel" onclick="closeOrder()">Cancel</button>
+    </div>
+    <img src="images/okok.jpg" class="thank-image" id="thankImage" alt="Thank you image">
+    <p id="thankMsg">Thank you! Order again!</p>
+  </div>
+</div>
+
+<script>
+const pages = document.querySelectorAll('.page');
+const navLinks = document.querySelectorAll('.nav-link');
+const navLinksWrap = document.querySelector('.nav-links');
+const navIndicator = document.getElementById('navIndicator');
+let index = 0;
+
+function moveIndicator(targetLink, animate = true) {
+  if (!targetLink || !navIndicator || !navLinksWrap) return;
+  const centerX = targetLink.offsetLeft + (targetLink.offsetWidth / 2);
+  navIndicator.style.left = `${centerX}px`;
+  navIndicator.classList.toggle('moving', animate);
+}
+
+function setActiveNav(i) {
+  let activeLink = null;
+  navLinks.forEach((link) => {
+    const isActive = Number(link.dataset.page) === i;
+    link.classList.toggle('active', isActive);
+    if (isActive) activeLink = link;
+  });
+  moveIndicator(activeLink, true);
+}
+
+function showPage(i) {
+  pages.forEach((p) => p.classList.remove('active'));
+  pages[i].classList.add('active');
+  setActiveNav(i);
+}
+
+function goTo(i) {
+  index = i;
+  showPage(index);
+}
+
+window.addEventListener('load', () => {
+  moveIndicator(document.querySelector('.nav-link.active'), false);
+});
+
+window.addEventListener('resize', () => {
+  moveIndicator(document.querySelector('.nav-link.active'), false);
+});
+
+const popup = document.getElementById('orderPopup');
+const orderTitle = document.getElementById('orderTitle');
+const thankMsg = document.getElementById('thankMsg');
+const thankImage = document.getElementById('thankImage');
+const qty = document.getElementById('qty');
+const instructions = document.getElementById('instructions');
+
+let currentItem = '';
+let currentPrice = 0;
+
+function openOrder(item, price) {
+  popup.classList.add('active');
+  currentItem = item;
+  currentPrice = price;
+  orderTitle.textContent = `Customize: ${item} (PHP ${price})`;
+  qty.value = 1;
+  instructions.value = '';
+  thankMsg.style.display = 'none';
+  thankImage.style.display = 'none';
+  thankMsg.classList.remove('success-pop');
+  thankImage.classList.remove('success-pop');
+
+  document.querySelectorAll('.addon').forEach((a) => {
+    a.classList.remove('selected');
+    a.style.display = '';
+  });
+  document.querySelectorAll('.order-box > *:not(#thankImage):not(#thankMsg)').forEach((el) => {
+    el.style.display = '';
+  });
+}
+
+function closeOrder() {
+  popup.classList.remove('active');
+}
+
+function confirmOrder() {
+  const quantity = Math.max(1, parseInt(qty.value, 10) || 1);
+  const selectedAddons = [...document.querySelectorAll('.addon.selected')].map((a) => parseInt(a.dataset.price, 10));
+  const addonTotal = selectedAddons.reduce((a, b) => a + b, 0);
+  const total = (currentPrice + addonTotal) * quantity;
+
+  document.querySelectorAll('.order-box > *:not(#thankImage):not(#thankMsg)').forEach((el) => {
+    el.style.display = 'none';
+  });
+  thankImage.classList.remove('success-pop');
+  thankMsg.classList.remove('success-pop');
+  thankImage.style.display = 'block';
+  thankMsg.style.display = 'block';
+  thankMsg.textContent = `Thank you! Total: PHP ${total}`;
+
+  void thankImage.offsetWidth;
+  thankImage.classList.add('success-pop');
+  thankMsg.classList.add('success-pop');
+  setTimeout(() => popup.classList.remove('active'), 2500);
+}
+
+document.querySelectorAll('.addon').forEach((addon) => {
+  addon.addEventListener('click', () => {
+    addon.classList.toggle('selected');
+  });
+});
+</script>
+
+</body>
+</html>
+
+
+
